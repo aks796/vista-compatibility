@@ -1,6 +1,6 @@
 {
   "MCPE00000": {"title": "Minecraft PE (PowerVR port)", "state": "Playable", "note": "60 fps handheld"},
-  "PCSB00190": {"title": "Sonic & All-Stars Racing Transformed (Europe)", "state": "Playable"},
-  "PCSE00056": {"title": "Sonic & All-Stars Racing Transformed (US)", "state": "Playable"},
+  "PCSB00190": {"title": "Sonic & All-Stars Racing Transformed (Europe)", "state": "Playable", "note": "30 fps handheld"},
+  "PCSE00056": {"title": "Sonic & All-Stars Racing Transformed (US)", "state": "Playable", "note": "30 fps handheld"},
   "SHXV00001": {"title": "Super Hexagon (port)", "state": "Playable"}
 }
