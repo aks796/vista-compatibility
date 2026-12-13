@@ -155,6 +155,16 @@ class Test(unittest.TestCase):
         self.assertIn("| PCSF00024 | `Gravity Rush (Europe)` | Ingame + (by hand) | Playable (by hand) |", text)
         self.assertIn("- [`@someone x (a)(http://b) | c`](https://discord.com/channels/5/15000): no title ID", text)
 
+    def test_never_lowers_a_rating(self):
+        for listed in dr.STATES:
+            for said in dr.STATES:
+                games = {"PCSE00001": {"title": "Game (US)", "state": listed}}
+                dr.merge(games, {}, {"PCSE00001": {"state": said, "note": "20 fps handheld", "name": "Game"}})
+                best = max(listed, said, key=dr.STATES.index)
+                self.assertEqual(games["PCSE00001"]["state"], best)
+                # The speed in a post that is out of date is too.
+                self.assertEqual("note" in games["PCSE00001"], best == said)
+
     def test_problems(self):
         for arguments, words in (({"token": "bad"}, "refused the token"), ({"forum": "78"}, "not a forum"), ({"forum": "79"}, "answered 404")):
             with self.assertRaisesRegex(dr.Problem, words):

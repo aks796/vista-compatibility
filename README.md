@@ -51,6 +51,7 @@ Handheld: 30 fps (Status Monitor: 28-30)
 Docked: not tried
 ```
 
+- Ratings are only ever raised this way. To lower one, edit `compatibility.json`.
 - A post without a title ID is used if the list already has a game of that name.
 - Posts without a rating or a known game, and posts that disagree, are named in
   the pull request and change nothing.

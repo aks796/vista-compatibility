@@ -11,8 +11,9 @@ post it looks for:
                 post without one goes by its name, if the list has that game
   the speed     "Handheld: 30 fps (Status Monitor: 28-30) Docked: 60 fps"
 
-A rating goes to every region of the game in the list. Posts that can't be
-used, and those that disagree, are named in the summary and change nothing.
+A rating goes to every region of the game in the list. It is only ever raised:
+a post that rates a game lower than the list changes nothing. Posts that can't
+be used, and those that disagree, are named in the summary and change nothing.
 
 discord.json keeps what the posts said about each game at the last pull
 request. After that only a post that says something new changes the list, so
@@ -231,7 +232,11 @@ def merge(games, seen, reports):
         now = {key: report[key] for key in ("state", "note") if report[key]}
         if last == now:
             continue
+        seen[title_id] = now
         old = games.get(title_id)
+        # Only a person lowers a rating: older posts don't know of later fixes.
+        if old and STATES.index(report["state"]) < STATES.index(state_of(old["state"])):
+            continue
         new = dict(old or {"title": report["name"]})
         if state_of(new.get("state", "")) != report["state"]:
             new["state"] = report["state"]
@@ -240,7 +245,6 @@ def merge(games, seen, reports):
         if new != old:
             games[title_id] = new
             changes.append((title_id, old, new))
-        seen[title_id] = now
     return changes
 
 
