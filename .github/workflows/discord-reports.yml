@@ -1,0 +1,58 @@
+name: Reports from Discord
+
+# Once a day: opens a pull request with what is new in the Discord's
+# #vista-compatibility forum. README.md, "Reports from Discord".
+
+on:
+  schedule:
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: discord-reports
+
+jobs:
+  reports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # It may have been edited by whoever checks it.
+      - name: Leave a pull request that is still open alone
+        id: open
+        run: |
+          url=$(gh pr list --head discord-reports --state open --json url --jq '.[0].url // ""')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          if [ -n "$url" ]; then
+            echo "Merge or close $url first: new reports wait for it." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Read the forum
+        if: steps.open.outputs.url == ''
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          DISCORD_FORUM_ID: ${{ vars.DISCORD_FORUM_ID }}
+        run: |
+          python3 tools/discord_reports.py --summary "$RUNNER_TEMP/summary.md"
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open a pull request
+        if: steps.open.outputs.url == ''
+        run: |
+          git add compatibility.json discord.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          python3 tools/test_discord_reports.py Test.test_the_list_itself
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c discord-reports
+          git commit -m "Reports from Discord"
+          git push --force origin discord-reports
+          gh pr create --head discord-reports --title "Reports from Discord" --body-file "$RUNNER_TEMP/summary.md"
